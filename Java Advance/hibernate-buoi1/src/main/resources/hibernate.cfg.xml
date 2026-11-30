@@ -10,11 +10,16 @@
         <property name="connection.username">root</property>
         <property name="connection.password">root</property>
 
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
         <property name="show_sql">true</property>
         <property name="format_sql">true</property>
         <property name="highlight_sql">true</property>
         <property name="connection.pool_size">10</property>
 
         <mapping class="com.entity.Department"/>
+        <mapping class="com.entity.Account"/>
+        <mapping class="com.entity.Group"/>
+        <mapping class="com.entity.GroupAccount"/>
     </session-factory>
 </hibernate-configuration>

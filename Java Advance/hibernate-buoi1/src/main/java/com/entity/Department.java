@@ -2,9 +2,11 @@ package com.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,8 +14,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.List;
+
 @Entity
-@Table(name = "department")
+@Table(name = "department")// catalog: database nào
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,10 +26,13 @@ import lombok.ToString;
 public class Department {
 
     @Id// khóa chính
-    @GeneratedValue(strategy = GenerationType.IDENTITY)// auto_increment
-    @Column(name = "department_id")// mapping với column có tên là department_id ở trong bảng department
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "department_id")
     private Integer id;
 
     @Column(name = "department_name", length = 100, nullable = false, unique = true)
-    private String name;//department_name       varchar(100)       not null      unique
+    private String name;
+
+//    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
+//    List<Account> accounts;// ds các account thuộc phong ban này
 }
