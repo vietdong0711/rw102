@@ -18,8 +18,11 @@ public class DepartmentRepositoryImpl implements IDepartmentRepository {
     public List<Department> findAll() {
         session = factory.openSession();
         try {
-            String hql = "From Department";
-            Query<Department> query = session.createQuery(hql, Department.class);
+//            String hql = "From Department";
+//            Query<Department> query = session.createQuery(hql, Department.class);
+//            return query.list();
+
+            Query<Department> query = session.createNamedQuery("Department.findAll", Department.class);
             return query.list();
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -30,6 +33,7 @@ public class DepartmentRepositoryImpl implements IDepartmentRepository {
 
     @Override
     public List<Department> findByName(String name) {
+        session = factory.openSession();
         try {
             String hql = "From Department where name like :search ";
             Query<Department> query = session.createQuery(hql, Department.class);
@@ -44,7 +48,14 @@ public class DepartmentRepositoryImpl implements IDepartmentRepository {
 
     @Override
     public Department findById(int id) {
-        return null;
+        session = factory.openSession();
+        try {
+            return session.find(Department.class, id);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            session.close();// đóng session
+        }
     }
 
     @Override

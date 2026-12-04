@@ -12,8 +12,11 @@ public interface IAccountRepository {
     Account findById(int id);
 
     void create(Account account);
+    void createHQL(Account account);
 
     void update(Account account, int id);
+    void updateHQL(Account account, int id);
 
     void delete(int id);
+    void deleteHQL(int id);
 }

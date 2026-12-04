@@ -25,17 +25,27 @@ public class App {
 //            System.out.println(account);
 //        }
         Department department = departmentRepository.findById(1);
+
         Account account = new Account();
-        account.setUsername("admin1");
-        account.setEmail("admin1@gmail.com");
-        account.setFullName("admin1");
+        account.setUsername("admin22");
+        account.setEmail("admin22@gmail.com");
+        account.setFullName("admin22");
         account.setDepartment(department);
 
-        accountRepository.create(account);
+//        accountRepository.createHQL(account);
 
-        List<Account> accounts = accountRepository.findAll();
-        for (Account acc : accounts) {
-            System.out.println(acc);
+
+
+
+//        List<Account> accounts = accountRepository.findAll();
+//        for (Account acc : accounts) {
+//            System.out.println(acc);
+//        }
+
+        List<Department> departments = departmentRepository.findAll();
+        for (Department dep : departments) {
+            System.out.println(dep);
         }
+
     }
 }

@@ -2,19 +2,17 @@ package com.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-
-import java.util.List;
 
 @Entity
 @Table(name = "department")// catalog: database nào
@@ -23,6 +21,19 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
+@NamedQueries(
+        {
+            @NamedQuery(
+                    name = "Department.findAll",
+                    query = "From Department"
+            ),
+            @NamedQuery(
+                    name = "Department.findById",
+                    query = "From Department where name like :search"
+            )
+        }
+
+)
 public class Department {
 
     @Id// khóa chính
