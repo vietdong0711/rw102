@@ -1,0 +1,23 @@
+package com.vti.testing_system.service;
+
+import com.vti.testing_system.dto.AccountDTO;
+import com.vti.testing_system.entity.Account;
+import com.vti.testing_system.form.AccountForm;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.util.List;
+
+public interface IAccountService {
+    Page<AccountDTO> findAll(Pageable pageable);
+
+    AccountDTO findById(Integer id);
+
+    List<AccountDTO> findByFullName(String fullName);
+
+    void deleteById(Integer id);
+
+    void create(AccountForm form);
+
+    void update(Integer id, AccountForm form);
+}

@@ -205,13 +205,27 @@
                 </div>
             </form>
 
+            <!-- size -->
+            <div class="col-xs-1 col-sm-1 col-md-1 col-lg-1">
+                <select name="Size" id="inputSize" class="form-control">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                </select>
+            </div>
+            <!-- <span
+                class="glyphicon glyphicon-triangle-bottom"
+                aria-hidden="true"
+            ></span> -->
             <!-- bs3-table : tạo table nhanh -->
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Username</th>
-                        <th>Email</th>
+                        <th id="id">ID</th>
+                        <th id="username">Username</th>
+                        <th id="email">Email</th>
+                        <th id="fullName">Full Name</th>
                         <th>Department name</th>
                         <th>Position name</th>
                         <th>Actions</th>
@@ -221,6 +235,21 @@
                     <!-- vị trí này sẽ được đưa dữ liệu từ file index.js vào -->
                 </tbody>
             </table>
+
+            <!-- bs3-pagination : tạo phân trang nhanh -->
+
+            <ul
+                class="pagination"
+                style="display: flex; justify-content: center"
+            >
+                <!-- <li><a href="#">&laquo;</a></li>
+                <li><a href="#" onclick="loadTable(1)">1</a></li>
+                <li><a href="#">2</a></li>
+                <li><a href="#">3</a></li>
+                <li><a href="#">4</a></li>
+                <li><a href="#">5</a></li>
+                <li><a href="#">&raquo;</a></li> -->
+            </ul>
 
             <!-- bs3-modal tạo ra 1 màn hình popup nhanh -->
             <div class="modal fade" id="modal-id">
@@ -235,7 +264,7 @@
                             ></button>
                             <h4 class="modal-title"></h4>
                         </div>
-                        <div class="modal-body" style="height: 200px">
+                        <div class="modal-body" style="height: 250px">
                             <div class="form-group">
                                 <label
                                     for="inputUsername"
@@ -277,15 +306,15 @@
 
                             <div class="form-group">
                                 <label
-                                    for="inputDepartmentName"
+                                    for="inputFullName"
                                     class="col-sm-4 control-label"
-                                    >DepartmentName:</label
+                                    >FullName:</label
                                 >
                                 <div class="col-sm-8">
                                     <input
                                         type="text"
-                                        name="DepartmentName"
-                                        id="inputDepartmentName"
+                                        name="FullName"
+                                        id="inputFullName"
                                         class="form-control"
                                         value=""
                                         required="required"
@@ -294,24 +323,41 @@
                                     />
                                 </div>
                             </div>
+                            <!-- bs3-input:select:h tạo ô chọn nhanh -->
+                            <div class="form-group">
+                                <label
+                                    for="inputDepartmentName"
+                                    class="col-sm-4 control-label"
+                                    >DepartmentName:</label
+                                >
+                                <div class="col-sm-8">
+                                    <select
+                                        name="DepartmentName"
+                                        id="inputDepartmentName"
+                                        class="form-control"
+                                    >
+                                        <!-- <option value="1">Sale</option>
+                                        <option value="2">Bảo vệ</option> -->
+                                    </select>
+                                </div>
+                            </div>
 
                             <div class="form-group">
                                 <label
                                     for="inputPositionName"
                                     class="col-sm-4 control-label"
-                                    >PositionName :</label
+                                    >PositionName:</label
                                 >
                                 <div class="col-sm-8">
-                                    <input
-                                        type="text"
+                                    <select
                                         name="PositionName"
                                         id="inputPositionName"
                                         class="form-control"
-                                        value=""
-                                        required="required"
-                                        pattern=""
-                                        title=""
-                                    />
+                                    >
+                                        <!-- <option value="">
+                                            -- Select One --
+                                        </option> -->
+                                    </select>
                                 </div>
                             </div>
                         </div>

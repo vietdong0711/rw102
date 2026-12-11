@@ -97,7 +97,7 @@ function create() {
     $.ajax({
         type: "POST", // TODO: method (POST)
         url: "http://localhost:8080/api/v1/departments", // TODO: url API tạo department
-        data: JSON.stringify(newDepartment), // chuyển object to json
+        data: JSON.stringify(newDepartment), // chuyển object JS to json
         contentType: "application/json", // TODO: contentType (application/json)
         success: function (response) {
             // - reset lại các ô input

@@ -30,4 +30,8 @@ public class Department {
 
     @Column(name = "department_name", length = 100, nullable = false, unique = true)
     private String name;
+
+    private String address;
+
+    private String phone;
 }
