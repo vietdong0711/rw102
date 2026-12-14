@@ -3,6 +3,7 @@ package com.vti.testing_system.controller;
 import com.vti.testing_system.dto.AccountDTO;
 import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.form.AccountForm;
+import com.vti.testing_system.form.AccountSearchForm;
 import com.vti.testing_system.service.IAccountService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -26,10 +27,10 @@ public class AccountController {
     @Autowired
     private IAccountService accountService; // = new AccountServiceImpl()
 
-    // lay ra toàn bộ account theo phân trang
+    // lay ra toàn bộ account theo phân trang + tìm kiem
     @GetMapping("api/v1/accounts")
-    public Page<AccountDTO> findAll(Pageable pageable) {
-        return accountService.findAll(pageable);
+    public Page<AccountDTO> findAll(Pageable pageable, AccountSearchForm form) {
+        return accountService.findAll(pageable, form);
     }
 
     // tìm kiem theo id   do id là khóa chính nên chỉ trả về 1 account

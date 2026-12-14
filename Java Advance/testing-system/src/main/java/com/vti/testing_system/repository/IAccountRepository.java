@@ -2,10 +2,11 @@ package com.vti.testing_system.repository;
 
 import com.vti.testing_system.entity.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 
-public interface  IAccountRepository extends JpaRepository<Account, Integer> {
+public interface  IAccountRepository extends JpaRepository<Account, Integer>, JpaSpecificationExecutor<Account> {
 
     List<Account> findByFullNameContains(String fullName);
 

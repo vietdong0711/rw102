@@ -25,6 +25,10 @@ if (theme === "dark") {
     $("html").attr("data-theme", "light");
 }
 
+$("#search").click(function (e) {
+    loadTable(null); // load lại danh sách account từ trang 1
+});
+
 function loadDepartments() {
     // call api để lấy danh sách department
     $.ajax({
@@ -35,6 +39,14 @@ function loadDepartments() {
             $("#inputDepartmentName").empty();
             for (var i = 0; i < response.length; i++) {
                 $("#inputDepartmentName").append(
+                    `<option value="${response[i].id}">${response[i].name}</option>`,
+                );
+            }
+            // load ở tìm kiếm
+            $("#inputDepartment").empty();
+            $("#inputDepartment").append(`<option value="0">All</option>`);
+            for (var i = 0; i < response.length; i++) {
+                $("#inputDepartment").append(
                     `<option value="${response[i].id}">${response[i].name}</option>`,
                 );
             }
@@ -52,6 +64,15 @@ function loadPositions() {
             $("#inputPositionName").empty();
             for (var i = 0; i < response.length; i++) {
                 $("#inputPositionName").append(
+                    `<option value="${response[i].id}">${response[i].name}</option>`,
+                );
+            }
+            // load ở tìm kiếm
+            // load ở tìm kiếm
+            $("#inputPosition").empty();
+            $("#inputPosition").append(`<option value="0">All</option>`);
+            for (var i = 0; i < response.length; i++) {
+                $("#inputPosition").append(
                     `<option value="${response[i].id}">${response[i].name}</option>`,
                 );
             }
@@ -95,7 +116,14 @@ function loadTable(v_page) {
     if (v_page != null) {
         page = v_page;
     }
-    urlSearch = URL + `?page=${page}&size=${size}&sort=${sort}`;
+    var positionId = $("#inputPosition").val();
+    var departmentId = $("#inputDepartment").val();
+    var email = $("#inputEmail").val();
+    var fullName = $("#inputFullName").val();
+    var username = $("#inputUsername").val();
+    urlSearch =
+        URL +
+        `?page=${page}&size=${size}&sort=${sort}&positionId=${positionId}&departmentId=${departmentId}&email=${email}&fullName=${fullName}&username=${username}`;
     $.ajax({
         type: "GET",
         url: urlSearch,
@@ -125,13 +153,17 @@ function loadTable(v_page) {
             }
             // hiển thị phân trang
             $(".pagination").empty();
-            $(".pagination").append(`<li><a href="#">&laquo;</a></li>`);
+            $(".pagination").append(
+                `<li><a href="#" onclick="loadTable(${page - 1})">&laquo;</a></li>`,
+            );
             for (let i = 0; i < response.totalPages; i++) {
                 $(".pagination").append(
                     `<li><a href="#" onclick="loadTable(${i + 1})">${i + 1}</a></li>`,
                 );
             }
-            $(".pagination").append(`<li><a href="#">&raquo;</a></li>`);
+            $(".pagination").append(
+                `<li><a href="#" onclick="loadTable(${page + 1})">&raquo;</a></li>`,
+            );
 
             // hien thi size
             $("#inputSize").val(response.size);

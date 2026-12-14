@@ -5,17 +5,19 @@ import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.entity.Department;
 import com.vti.testing_system.entity.Position;
 import com.vti.testing_system.form.AccountForm;
+import com.vti.testing_system.form.AccountSearchForm;
 import com.vti.testing_system.repository.IAccountRepository;
 import com.vti.testing_system.repository.IDepartmentRepository;
 import com.vti.testing_system.repository.IPositionRepository;
 import com.vti.testing_system.service.IAccountService;
+import com.vti.testing_system.specification.AccountCustomSpecification;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -35,12 +37,35 @@ public class AccountServiceImpl implements IAccountService {
     private ModelMapper modelMapper;
 
     @Override
-    public Page<AccountDTO> findAll(Pageable pageable) {
+    public Page<AccountDTO> findAll(Pageable pageable, AccountSearchForm form) {
+        // xử ly dkien
+        Specification<Account> where = Specification.unrestricted();// khởi tạo where 1 = 1
+        if (form.getEmail() != null && !form.getEmail().isBlank()) {// nếu email khác null và có giá trị
+            AccountCustomSpecification searchEmail = new AccountCustomSpecification("email", form.getEmail());// email like %...%
+            where = where.and(searchEmail);
+        }
+        if (form.getFullName() != null && !form.getFullName().isBlank()) {
+            AccountCustomSpecification searchFullName = new AccountCustomSpecification("fullName", form.getFullName());// fullName like %...%
+            where = where.and(searchFullName);
+        }
+        if (form.getUsername() != null && !form.getUsername().isBlank()) {
+            AccountCustomSpecification searchUsername = new AccountCustomSpecification("username", form.getUsername());// username like %...%
+            where = where.and(searchUsername);
+        }
+        if (form.getDepartmentId() != null && form.getDepartmentId() > 0) {
+            AccountCustomSpecification searchDepartment = new AccountCustomSpecification("departmentId", form.getDepartmentId());// username like %...%
+            where = where.and(searchDepartment);
+        }
+        if (form.getPositionId() != null && form.getPositionId() > 0) {
+            AccountCustomSpecification searchPosition = new AccountCustomSpecification("positionId", form.getPositionId());// username like %...%
+            where = where.and(searchPosition);
+        }
+
         // tìm các phần tử theo phân trang
-        Page<Account> accountPage = accountRepository.findAll(pageable);
+        Page<Account> accountPage = accountRepository.findAll(where, pageable);
 
         // chuyển từ Page<Account>   ->    Page<AccountDTO>
-        return accountPage.map(acc ->modelMapper.map(acc, AccountDTO.class));
+        return accountPage.map(acc -> modelMapper.map(acc, AccountDTO.class));
     }
 
     @Override
@@ -82,7 +107,7 @@ public class AccountServiceImpl implements IAccountService {
                 throw new RuntimeException("Department ID không tồn tại");
             }
         }
-        if(form.getPositionId() != null) {
+        if (form.getPositionId() != null) {
             Position position = positionRepository.findById(form.getPositionId()).orElse(null);
             if (position != null) {
                 account.setPosition(position);
@@ -111,7 +136,7 @@ public class AccountServiceImpl implements IAccountService {
                     throw new RuntimeException("Department ID không tồn tại");
                 }
             }
-            if(form.getPositionId() != null) {
+            if (form.getPositionId() != null) {
                 Position position = positionRepository.findById(form.getPositionId()).orElse(null);
                 if (position != null) {
                     account.setPosition(position);
