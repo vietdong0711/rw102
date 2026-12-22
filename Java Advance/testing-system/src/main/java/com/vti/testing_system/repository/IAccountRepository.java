@@ -11,4 +11,8 @@ public interface  IAccountRepository extends JpaRepository<Account, Integer>, Jp
     List<Account> findByFullNameContains(String fullName);
 
     List<Account> findByDepartmentName(String name);
+
+    boolean existsByUsernameAndIdNot(String username, Integer id);
+
+    boolean existsByEmailAndIdNot(String email, Integer id);
 }

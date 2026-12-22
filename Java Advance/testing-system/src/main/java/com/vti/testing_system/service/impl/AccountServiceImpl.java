@@ -4,6 +4,7 @@ import com.vti.testing_system.dto.AccountDTO;
 import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.entity.Department;
 import com.vti.testing_system.entity.Position;
+import com.vti.testing_system.exception.BusinessException;
 import com.vti.testing_system.form.AccountForm;
 import com.vti.testing_system.form.AccountSearchForm;
 import com.vti.testing_system.repository.IAccountRepository;
@@ -13,6 +14,8 @@ import com.vti.testing_system.service.IAccountService;
 import com.vti.testing_system.specification.AccountCustomSpecification;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -35,6 +38,21 @@ public class AccountServiceImpl implements IAccountService {
 
     @Autowired
     private ModelMapper modelMapper;
+
+    @Autowired
+    private MessageSource messageSource;// đối tượng này để đọc file .properties
+
+    // key: là key ở .properties, args mảng để truyển tham số vào
+    private String getMessage(String key, Object... args) {
+        String fallback;// nesu ko tìm ra key thì se tra 1 message la thieu dữ liẹu
+        if ("vi".equals(LocaleContextHolder.getLocale().getLanguage())) {
+            fallback = "Thông báo không xác định";
+        } else {
+            fallback = "Unknown message";
+        }
+        // lấy message từ file .properties
+        return messageSource.getMessage(key, args, fallback, LocaleContextHolder.getLocale());
+    }
 
     @Override
     public Page<AccountDTO> findAll(Pageable pageable, AccountSearchForm form) {
@@ -95,6 +113,14 @@ public class AccountServiceImpl implements IAccountService {
     public void create(AccountForm form) {
         // tạo ra 1 account từ form
         Account account = new Account();
+        if (accountRepository.existsByUsernameAndIdNot(form.getUsername(), null)) {
+            throw new BusinessException(500, getMessage("account.createOrUpdate.username.exist"));
+        }
+
+        if (accountRepository.existsByEmailAndIdNot(form.getEmail(), null)) {
+            throw new BusinessException(500, getMessage("account.createOrUpdate.email.exist"));
+        }
+
         account.setUsername(form.getUsername());
         account.setFullName(form.getFullName());
         account.setEmail(form.getEmail());
@@ -104,7 +130,7 @@ public class AccountServiceImpl implements IAccountService {
             if (department != null) {
                 account.setDepartment(department);
             } else {
-                throw new RuntimeException("Department ID không tồn tại");
+                throw new BusinessException(500, getMessage("account.createOrUpdate.departmentId.notExist"));
             }
         }
         if (form.getPositionId() != null) {
@@ -112,7 +138,7 @@ public class AccountServiceImpl implements IAccountService {
             if (position != null) {
                 account.setPosition(position);
             } else {
-                throw new RuntimeException("Position ID không tồn tại");
+                throw new BusinessException(500, getMessage("account.createOrUpdate.positionId.notExist"));
             }
         }
         // lưu lại
@@ -124,6 +150,15 @@ public class AccountServiceImpl implements IAccountService {
         // kiểm tra xem account có id đưa vào có tồn tại ko?
         if (accountRepository.existsById(id)) {
             Account account = accountRepository.findById(id).get();// tìm account
+
+            if (accountRepository.existsByUsernameAndIdNot(form.getUsername(), id)) {
+                throw new BusinessException(500, getMessage("account.createOrUpdate.username.exist"));
+            }
+
+            if (accountRepository.existsByEmailAndIdNot(form.getEmail(), id)) {
+                throw new BusinessException(500, getMessage("account.createOrUpdate.email.exist"));
+            }
+
             account.setUsername(form.getUsername());
             account.setFullName(form.getFullName());
             account.setEmail(form.getEmail());
@@ -133,7 +168,7 @@ public class AccountServiceImpl implements IAccountService {
                 if (department != null) {
                     account.setDepartment(department);
                 } else {
-                    throw new RuntimeException("Department ID không tồn tại");
+                    throw new BusinessException(500, getMessage("account.createOrUpdate.departmentId.notExist"));
                 }
             }
             if (form.getPositionId() != null) {
@@ -141,13 +176,18 @@ public class AccountServiceImpl implements IAccountService {
                 if (position != null) {
                     account.setPosition(position);
                 } else {
-                    throw new RuntimeException("Position ID không tồn tại");
+                    throw new BusinessException(500, getMessage("account.createOrUpdate.positionId.notExist"));
                 }
             }
             // lưu lại
             accountRepository.save(account);// update
         } else {
-            throw new RuntimeException("ID ko tồn tại!");
+            throw new BusinessException(500, getMessage("account.createOrUpdate.id.notExist"));
         }
+    }
+
+    // CHECK USERNAM TON TAI
+    public boolean exitByUsername(String username) {
+        return accountRepository.existsByUsernameAndIdNot(username, null);
     }
 }

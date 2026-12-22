@@ -4,11 +4,14 @@ var page = 1; // trang hiện tại
 var sortOrder = "asc"; // mặc định là sắp xếp tăng dần
 var sortColumn = ""; // cột đang được sắp xếp
 var sort = "";
+// Lưu dữ liệu bản dịch hiện tại để dùng cho thông báo và nội dung tạo động.
+var translations = {};
 
 // hiên thị danh sách account
 loadTable();
 loadDepartments();
 loadPositions();
+loadLanguage();
 
 // hiện icon theo giá trị của theme trong localStorage
 //  = light hoặc chưa tồn tại       icon mặt trời
@@ -28,6 +31,83 @@ if (theme === "dark") {
 $("#search").click(function (e) {
     loadTable(null); // load lại danh sách account từ trang 1
 });
+
+// Lưu lựa chọn ngôn ngữ để giữ nguyên sau khi tải lại trang, rồi áp dụng bản dịch.
+function changeLanguage(lang) {
+    lang = lang === "vi" ? "vi" : "en";
+    localStorage.setItem("lang", lang);
+    $("html").attr("lang", lang);
+    loadLanguage();
+}
+
+function loadLanguage() {
+    // Đọc file locale đã chọn (mặc định là tiếng Việt) và áp dụng theo key data-lang.
+    var language = localStorage.getItem("lang") || "vi";
+    $.getJSON("locales/" + language + ".json")
+        .done(function (data) {
+            translations = data;
+            $("html").attr("lang", language);
+            $("[data-lang]").each(function () {
+                var keyPath = $(this).attr("data-lang").split(".");
+                var value = data;
+
+                // Đi lần lượt qua key lồng nhau, ví dụ account.username.
+                for (var i = 0; i < keyPath.length; i++) {
+                    if (
+                        value === null ||
+                        typeof value !== "object" ||
+                        !Object.prototype.hasOwnProperty.call(value, keyPath[i])
+                    ) {
+                        value = undefined;
+                        break;
+                    }
+                    value = value[keyPath[i]];
+                }
+
+                if (typeof value === "string") {
+                    // Giảm cỡ chữ cho bản dịch dài để hạn chế ảnh hưởng layout.
+                    $(this)
+                        .text(value)
+                        .addClass("i18n-text")
+                        .toggleClass("i18n-long", value.length > 14);
+                }
+            });
+            // Dịch cả tooltip, các giá trị của chúng được khai báo bằng data-lang-title.
+            $("[data-lang-title]").each(function () {
+                var value = getTranslation($(this).attr("data-lang-title"));
+                if (typeof value === "string") {
+                    $(this).attr("title", value);
+                }
+            });
+        })
+        .fail(function (request, status, error) {
+            console.error(
+                "Unable to load language file:",
+                language,
+                error || status,
+            );
+        });
+}
+
+function getTranslation(key) {
+        // Tra cứu một key i18n cho nội dung được tạo động hoặc thông báo.
+        var value = translations;
+        var keyPath = key.split(".");
+
+        // Trả lại key nếu không tìm thấy để không che giấu lỗi thiếu bản dịch.
+        for (var i = 0; i < keyPath.length; i++) {
+            if (
+                value === null ||
+                typeof value !== "object" ||
+                !Object.prototype.hasOwnProperty.call(value, keyPath[i])
+            ) {
+                return key;
+            }
+            value = value[keyPath[i]];
+        }
+
+        return typeof value === "string" ? value : key;
+}
 
 function loadDepartments() {
     // call api để lấy danh sách department
@@ -116,11 +196,14 @@ function loadTable(v_page) {
     if (v_page != null) {
         page = v_page;
     }
-    var positionId = $("#inputPosition").val();
-    var departmentId = $("#inputDepartment").val();
-    var email = $("#inputEmail").val();
-    var fullName = $("#inputFullName").val();
-    var username = $("#inputUsername").val();
+    var positionId = $("#inputSearchPosition").val();
+    var departmentId = $("#inputSearchDepartment").val();
+    var email = $("#inputSearchEmail").val().trim();
+    var fullName = $("#inputSearchFullName").val().trim();
+    var username = $("#inputSearchUsername").val().trim();
+    // if (email.length < 6 || email.length > 100) {
+    //     email = "";
+    // }
     urlSearch =
         URL +
         `?page=${page}&size=${size}&sort=${sort}&positionId=${positionId}&departmentId=${departmentId}&email=${email}&fullName=${fullName}&username=${username}`;
@@ -199,9 +282,7 @@ $("th").click(function (e) {
 });
 
 function deleteAccount(id) {
-    var confirm = window.confirm(
-        "Bạn có chắc chắn muốn xóa account này không?",
-    );
+    var confirm = window.confirm(getTranslation("account.confirmDelete"));
     if (confirm) {
         // call API để xóa dữ liệu
         $.ajax({
@@ -210,17 +291,45 @@ function deleteAccount(id) {
             // dataType: "JSON",
             success: function (response) {
                 loadTable(); // load lại danh sách account
-                alert("Delete successfuly!");
+                alert(getTranslation("account.deleteAccountSuccess"));
             },
         });
     }
 }
 
+function validateAccountForm() {
+    // Bỏ khoảng trắng đầu/cuối trước khi kiểm tra để không tính chúng vào độ dài.
+    var username = $("#inputUsername").val().trim();
+    var fullName = $("#inputFullName").val().trim();
+    var email = $("#inputEmail").val().trim();
+
+    // Dừng ở lỗi đầu tiên để báo đúng trường cần sửa.
+    if (username.length < 6 || username.length > 100) {
+        alert(getTranslation("account.usernameLength"));
+        return false;
+    }
+    if (fullName.length < 6 || fullName.length > 100) {
+        alert(getTranslation("account.fullNameLength"));
+        return false;
+    }
+    if (email.length < 6 || email.length > 100) {
+        alert(getTranslation("account.emailLength"));
+        return false;
+    }
+    // Kiểm tra email có phần tên, ký tự @ và tên miền.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert(getTranslation("account.emailFormat"));
+        return false;
+    }
+
+    return true;
+}
+
 function create() {
     // - lấy dữ liệu từ các ô input
-    var v_username = $("#inputUsername").val();
-    var v_email = $("#inputEmail").val();
-    var v_fullName = $("#inputFullName").val();
+    var v_username = $("#inputUsername").val().trim();
+    var v_email = $("#inputEmail").val().trim();
+    var v_fullName = $("#inputFullName").val().trim();
     var v_departmentId = $("#inputDepartmentName").val();
     var v_positionId = $("#inputPositionName").val();
 
@@ -237,6 +346,9 @@ function create() {
     $.ajax({
         type: "POST",
         url: URL,
+        headers: {
+            "Accept-Language": localStorage.getItem("lang") || "vi",
+        },
         data: JSON.stringify(newAccount), // chuyên object to json
         contentType: "application/json",
         success: function (response) {
@@ -250,7 +362,11 @@ function create() {
             loadTable();
 
             // thong báo tạo thành công
-            alert("Create account successfully!");
+            alert(getTranslation("account.createAccountSuccess"));
+        },
+        error: function (err) {
+            // thong báo tạo thành công
+            alert(err.responseJSON.message);
         },
     });
 }
@@ -272,7 +388,7 @@ function editAccount(id) {
         },
         error: function (err) {
             // ko tồn tại
-            alert("Account not found!");
+            alert(getTranslation("account.accountNotFound"));
             $("#modal-id").modal("hide");
             loadTable();
         },
@@ -281,9 +397,9 @@ function editAccount(id) {
 
 function update() {
     // - lấy dữ liệu từ các ô input
-    var v_username = $("#inputUsername").val();
-    var v_email = $("#inputEmail").val();
-    var v_fullName = $("#inputFullName").val();
+    var v_username = $("#inputUsername").val().trim();
+    var v_email = $("#inputEmail").val().trim();
+    var v_fullName = $("#inputFullName").val().trim();
     var v_departmentId = $("#inputDepartmentName").val();
     var v_positionId = $("#inputPositionName").val();
 
@@ -309,7 +425,7 @@ function update() {
             $("#modal-id").modal("hide");
 
             // thong báo tạo thành công
-            alert("Update account successfully!");
+            alert(getTranslation("account.updateAccountSuccess"));
 
             // - gọi đến function loadTable để hiển thị lại ds
             loadTable();
@@ -333,14 +449,24 @@ $("#modal-id").on("hidden.bs.modal", function () {
 
 // khi mở modal thì hien thị title tương ứng Create/Update account
 $("#modal-id").on("show.bs.modal", function () {
-    $(".modal-title").empty(); // xóa hết nội dung trong modal-title
-    $(".modal-title").append(
-        idUpdate === -1 ? "Create account" : "Update account",
-    ); // nếu idUpdate = -1 thì hiển thị Create account, ngược lại hiển thị Update account
+    // Tiêu đề modal thay đổi theo chế độ tạo/cập nhật và ngôn ngữ hiện tại.
+    var titleKey =
+        idUpdate === -1 ? "account.createAccount" : "account.updateAccount";
+    var title = getTranslation(titleKey);
+    $(".modal-title")
+        .attr("data-lang", titleKey)
+        .text(title)
+        .addClass("i18n-text")
+        .toggleClass("i18n-long", title.length > 14);
 });
 
 // create + update
 function save() {
+    // Dùng chung validation trước khi gửi yêu cầu tạo hoặc cập nhật.
+    if (!validateAccountForm()) {
+        return;
+    }
+
     if (idUpdate === -1) {
         create();
     } else {

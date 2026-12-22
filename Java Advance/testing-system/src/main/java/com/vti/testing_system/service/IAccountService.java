@@ -21,4 +21,6 @@ public interface IAccountService {
     void create(AccountForm form);
 
     void update(Integer id, AccountForm form);
+
+    boolean exitByUsername(String username);
 }

@@ -34,6 +34,28 @@
                 border-color: var(--border-color);
             }
 
+            legend,
+            .control-label,
+            .table th,
+            .table td {
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-wrap: break-word;
+            }
+
+            .i18n-text,
+            .control-label.i18n-text,
+            legend.i18n-text,
+            .table th.i18n-text,
+            .table td.i18n-text {
+                white-space: nowrap;
+            }
+
+            .i18n-long {
+                font-size: 12px;
+                line-height: 1.2;
+            }
+
             .form-control {
                 background-color: var(--input-bg);
                 color: var(--text-color);
@@ -89,6 +111,12 @@
             }
 
             /* modal */
+            .modal-body {
+                height: auto !important;
+                max-height: calc(100vh - 200px);
+                overflow-y: auto;
+            }
+
             .modal-content {
                 background-color: var(--modal-bg);
                 color: var(--text-color);

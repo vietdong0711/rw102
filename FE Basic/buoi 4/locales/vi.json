@@ -1,0 +1,32 @@
+{
+    "account": {
+        "username": "Tên người dùng",
+        "id": "Mã",
+        "fullname": "Họ và tên",
+        "email": "Email",
+        "department": "Phòng ban",
+        "position": "Vị trí",
+        "selectOne": "-- Chọn --",
+        "search": "Tìm kiếm",
+        "add": "Thêm",
+        "departmentName": "Tên phòng ban",
+        "positionName": "Tên vị trí",
+        "actions": "Hành động",
+        "edit": "Chỉnh sửa",
+        "delete": "Xóa",
+        "createAccount": "Tạo Tài Khoản",
+        "updateAccount": "Cập Nhật Tài Khoản",
+        "manageAccounts": "Quản Lý Tài Khoản",
+        "createAccountSuccess": "Tạo tài khoản thành công!",
+        "updateAccountSuccess": "Cập nhật tài khoản thành công!",
+        "deleteAccountSuccess": "Xóa tài khoản thành công!",
+        "confirmDelete": "Bạn có chắc chắn muốn xóa tài khoản này không?",
+        "accountNotFound": "Không tìm thấy tài khoản!",
+        "close": "Đóng",
+        "save": "Lưu",
+        "usernameLength": "Tên người dùng phải có độ dài từ 6 đến 100 ký tự.",
+        "fullNameLength": "Họ và tên phải có độ dài từ 6 đến 100 ký tự.",
+        "emailLength": "Email phải có độ dài từ 6 đến 100 ký tự.",
+        "emailFormat": "Email không đúng định dạng."
+    }
+}

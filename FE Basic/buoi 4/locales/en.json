@@ -1,0 +1,32 @@
+{
+    "account": {
+        "username": "Username",
+        "id": "ID",
+        "fullname": "Fullname",
+        "email": "Email",
+        "department": "Department",
+        "position": "Position",
+        "selectOne": "-- Select One --",
+        "search": "Search",
+        "add": "Add",
+        "departmentName": "Department Name",
+        "positionName": "Position Name",
+        "actions": "Actions",
+        "edit": "Edit",
+        "delete": "Delete",
+        "createAccount": "Create Account",
+        "updateAccount": "Update Account",
+        "manageAccounts": "Manage Accounts",
+        "createAccountSuccess": "Create account successfully!",
+        "updateAccountSuccess": "Update account successfully!",
+        "deleteAccountSuccess": "Delete account successfully!",
+        "confirmDelete": "Are you sure you want to delete this account?",
+        "accountNotFound": "Account not found!",
+        "close": "Close",
+        "save": "Save",
+        "usernameLength": "Username must be between 6 and 100 characters long.",
+        "fullNameLength": "Full name must be between 6 and 100 characters long.",
+        "emailLength": "Email must be between 6 and 100 characters long.",
+        "emailFormat": "Email is not in the correct format."
+    }
+}
