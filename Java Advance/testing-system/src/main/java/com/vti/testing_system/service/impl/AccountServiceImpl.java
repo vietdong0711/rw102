@@ -1,5 +1,6 @@
 package com.vti.testing_system.service.impl;
 
+import com.vti.testing_system.config.JwtUtils;
 import com.vti.testing_system.dto.AccountDTO;
 import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.entity.Department;
@@ -7,6 +8,7 @@ import com.vti.testing_system.entity.Position;
 import com.vti.testing_system.exception.BusinessException;
 import com.vti.testing_system.form.AccountForm;
 import com.vti.testing_system.form.AccountSearchForm;
+import com.vti.testing_system.form.LoginForm;
 import com.vti.testing_system.repository.IAccountRepository;
 import com.vti.testing_system.repository.IDepartmentRepository;
 import com.vti.testing_system.repository.IPositionRepository;
@@ -19,8 +21,16 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
 
@@ -41,6 +51,12 @@ public class AccountServiceImpl implements IAccountService {
 
     @Autowired
     private MessageSource messageSource;// đối tượng này để đọc file .properties
+
+    @Autowired
+    private JwtUtils jwtUtils;
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
 
     // key: là key ở .properties, args mảng để truyển tham số vào
     private String getMessage(String key, Object... args) {
@@ -190,4 +206,24 @@ public class AccountServiceImpl implements IAccountService {
     public boolean exitByUsername(String username) {
         return accountRepository.existsByUsernameAndIdNot(username, null);
     }
+
+    @Override
+    public String login(LoginForm form) {
+        // kiểm tra tài khoản + passwrod
+        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(form.getUsername(), form.getPassword()));
+
+        String token = jwtUtils.generateToken(form.getUsername());
+        return token;
+    }
+
+//    @Override
+//    public AccountDTO login(Principal principal) {
+//        String username = principal.getName();
+//
+//        Account account = accountRepository.findByUsername(username);
+//        return modelMapper.map(account, AccountDTO.class);
+//    }
+
+
+
 }

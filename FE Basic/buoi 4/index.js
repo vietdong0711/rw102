@@ -35,11 +35,12 @@ $("#search").click(function (e) {
 // Lưu lựa chọn ngôn ngữ để giữ nguyên sau khi tải lại trang, rồi áp dụng bản dịch.
 function changeLanguage(lang) {
     lang = lang === "vi" ? "vi" : "en";
-    localStorage.setItem("lang", lang);
+    localStorage.setItem("lang", lang); // Update the selected language in localStorage
     $("html").attr("lang", lang);
     loadLanguage();
 }
 
+// load text tương ứng vào từng vị trí có data-lang theo file locale tương ứng
 function loadLanguage() {
     // Đọc file locale đã chọn (mặc định là tiếng Việt) và áp dụng theo key data-lang.
     var language = localStorage.getItem("lang") || "vi";
@@ -48,10 +49,10 @@ function loadLanguage() {
             translations = data;
             $("html").attr("lang", language);
             $("[data-lang]").each(function () {
-                var keyPath = $(this).attr("data-lang").split(".");
+                var keyPath = $(this).attr("data-lang").split("."); //account.fullname
                 var value = data;
 
-                // Đi lần lượt qua key lồng nhau, ví dụ account.username.
+                // Đi lần lượt qua key lồng nhau, ví dụ account.fullname.
                 for (var i = 0; i < keyPath.length; i++) {
                     if (
                         value === null ||
@@ -90,23 +91,23 @@ function loadLanguage() {
 }
 
 function getTranslation(key) {
-        // Tra cứu một key i18n cho nội dung được tạo động hoặc thông báo.
-        var value = translations;
-        var keyPath = key.split(".");
+    // Tra cứu một key i18n cho nội dung được tạo động hoặc thông báo.
+    var value = translations;
+    var keyPath = key.split(".");
 
-        // Trả lại key nếu không tìm thấy để không che giấu lỗi thiếu bản dịch.
-        for (var i = 0; i < keyPath.length; i++) {
-            if (
-                value === null ||
-                typeof value !== "object" ||
-                !Object.prototype.hasOwnProperty.call(value, keyPath[i])
-            ) {
-                return key;
-            }
-            value = value[keyPath[i]];
+    // Trả lại key nếu không tìm thấy để không che giấu lỗi thiếu bản dịch.
+    for (var i = 0; i < keyPath.length; i++) {
+        if (
+            value === null ||
+            typeof value !== "object" ||
+            !Object.prototype.hasOwnProperty.call(value, keyPath[i])
+        ) {
+            return key;
         }
+        value = value[keyPath[i]];
+    }
 
-        return typeof value === "string" ? value : key;
+    return typeof value === "string" ? value : key;
 }
 
 function loadDepartments() {
@@ -123,10 +124,12 @@ function loadDepartments() {
                 );
             }
             // load ở tìm kiếm
-            $("#inputDepartment").empty();
-            $("#inputDepartment").append(`<option value="0">All</option>`);
+            $("#inputSearchDepartment").empty();
+            $("#inputSearchDepartment").append(
+                `<option value="0">All</option>`,
+            );
             for (var i = 0; i < response.length; i++) {
-                $("#inputDepartment").append(
+                $("#inputSearchDepartment").append(
                     `<option value="${response[i].id}">${response[i].name}</option>`,
                 );
             }
@@ -149,10 +152,10 @@ function loadPositions() {
             }
             // load ở tìm kiếm
             // load ở tìm kiếm
-            $("#inputPosition").empty();
-            $("#inputPosition").append(`<option value="0">All</option>`);
+            $("#inputSearchPosition").empty();
+            $("#inputSearchPosition").append(`<option value="0">All</option>`);
             for (var i = 0; i < response.length; i++) {
-                $("#inputPosition").append(
+                $("#inputSearchPosition").append(
                     `<option value="${response[i].id}">${response[i].name}</option>`,
                 );
             }

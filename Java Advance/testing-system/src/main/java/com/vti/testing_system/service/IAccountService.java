@@ -4,9 +4,12 @@ import com.vti.testing_system.dto.AccountDTO;
 import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.form.AccountForm;
 import com.vti.testing_system.form.AccountSearchForm;
+import com.vti.testing_system.form.LoginForm;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.userdetails.UserDetailsService;
 
+import java.security.Principal;
 import java.util.List;
 
 public interface IAccountService {
@@ -23,4 +26,6 @@ public interface IAccountService {
     void update(Integer id, AccountForm form);
 
     boolean exitByUsername(String username);
+
+    String login(LoginForm form);
 }

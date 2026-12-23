@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -51,6 +52,7 @@ public class AccountController {
     }
 
     // xóa theo id
+    @PreAuthorize("hasAnyAuthority('ADMIN')")
     @DeleteMapping("api/v1/accounts/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable(name = "id") Integer id) {
         accountService.deleteById(id);
