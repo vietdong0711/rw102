@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Login Page</title>
+
+        <!-- Latest compiled and minified CSS & JS -->
+        <link
+            rel="stylesheet"
+            media="screen"
+            href="//netdna.bootstrapcdn.com/bootstrap/3.3.4/css/bootstrap.min.css"
+        />
+        <script src="//code.jquery.com/jquery.js"></script>
+        <script src="//netdna.bootstrapcdn.com/bootstrap/3.3.4/js/bootstrap.min.js"></script>
+    </head>
+    <body>
+        <div class="container">
+            <div class="col-xs-3 col-sm-3 col-md-3 col-lg-3"></div>
+
+            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+                <form method="POST" class="form-horizontal" role="form">
+                    <div class="form-group">
+                        <legend>Login Form</legend>
+                    </div>
+
+                    <div class="form-group">
+                        <label
+                            for="inputUsername"
+                            class="col-sm-2 control-label"
+                            >Username:</label
+                        >
+                        <div class="col-sm-10">
+                            <input
+                                type="text"
+                                name="Username"
+                                id="inputUsername"
+                                class="form-control"
+                                value=""
+                                required="required"
+                                pattern=""
+                                title=""
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label
+                            for="inputPassword"
+                            class="col-sm-2 control-label"
+                            >Password:</label
+                        >
+                        <div class="col-sm-10">
+                            <input
+                                type="password"
+                                name="Password"
+                                id="inputPassword"
+                                class="form-control"
+                                value=""
+                                required="required"
+                                pattern=""
+                                title=""
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-sm-10 col-sm-offset-2">
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                onclick="login()"
+                            >
+                                Login
+                            </button>
+                            <a href="">Quên mật khẩu</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-xs-3 col-sm-3 col-md-3 col-lg-3"></div>
+        </div>
+        <script>
+            function login() {
+                //lấy username + password
+                var accLogin = {
+                    username: $("#inputUsername").val(),
+                    password: $("#inputPassword").val(),
+                };
+                // call api login
+                $.ajax({
+                    type: "POST",
+                    url: "http://localhost:8080/api/v1/auth/login",
+                    data: JSON.stringify(accLogin),
+                    contentType: "application/json",
+                    success: function (response) {
+                        // lưu token vào localStorage
+                        localStorage.setItem(
+                            "loginInfor",
+                            JSON.stringify(response),
+                        );
+                        // chuyển qua trang index
+                        window.open("./index.html", "_self");
+                    },
+                    error: function (err) {
+                        // báo sai thông tin
+                        alert("Sai thông tin đăng nhập");
+                    },
+                });
+            }
+        </script>
+    </body>
+</html>

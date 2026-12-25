@@ -18,13 +18,19 @@
         />
         <script src="//netdna.bootstrapcdn.com/bootstrap/3.3.4/js/bootstrap.min.js"></script>
         <link rel="stylesheet" href="index.css" />
+
+        <script>
+            var token = JSON.parse(localStorage.getItem("loginInfor"));
+
+            if (!token) {
+                window.open("./login.html", "_self");
+            }
+        </script>
     </head>
     <body>
         <div class="container">
-            <button type="button" class="btn btn-default" id="themeId">
-                <!-- <i class="fa fa-moon-o" style="font-size: 24px"></i>
-                <i class="fa fa-sun-o" style="font-size: 24px"></i> -->
-            </button>
+            <button type="button" class="btn btn-default" id="themeId"></button>
+            <button onclick="logout()">Logout</button>
             <div>
                 <button
                     type="button"
@@ -182,13 +188,14 @@
                             class="btn btn-success"
                             data-toggle="modal"
                             href="#modal-id"
+                            data-role="ADMIN"
                         >
                             <span
                                 class="glyphicon glyphicon-plus"
                                 aria-hidden="true"
                             ></span>
-                            <span data-lang="account.add"></span></a
-                        >
+                            <span data-lang="account.add"></span
+                        ></a>
                     </div>
                 </div>
             </form>
@@ -360,15 +367,13 @@
                                 class="btn btn-default"
                                 data-dismiss="modal"
                                 data-lang="account.close"
-                            >
-                            </button>
+                            ></button>
                             <button
                                 type="button"
                                 class="btn btn-success"
                                 onclick="save()"
                                 data-lang="account.save"
-                            >
-                            </button>
+                            ></button>
                         </div>
                     </div>
                 </div>
@@ -377,5 +382,13 @@
             <!-- thêm 1 modal chỉ hiển thị thông báo lỗi -->
         </div>
         <script src="index.js"></script>
+        <script>
+            function logout() {
+                // xóa token ở localStorage
+                localStorage.removeItem("loginInfor");
+                // chuyển qua trang login
+                window.open("./login.html", "_self");
+            }
+        </script>
     </body>
 </html>

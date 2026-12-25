@@ -2,9 +2,11 @@ package com.vti.testing_system.service.impl;
 
 import com.vti.testing_system.config.JwtUtils;
 import com.vti.testing_system.dto.AccountDTO;
+import com.vti.testing_system.dto.LoginDTO;
 import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.entity.Department;
 import com.vti.testing_system.entity.Position;
+import com.vti.testing_system.enums.Role;
 import com.vti.testing_system.exception.BusinessException;
 import com.vti.testing_system.form.AccountForm;
 import com.vti.testing_system.form.AccountSearchForm;
@@ -28,6 +30,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.Principal;
@@ -57,6 +60,9 @@ public class AccountServiceImpl implements IAccountService {
 
     @Autowired
     private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     // key: là key ở .properties, args mảng để truyển tham số vào
     private String getMessage(String key, Object... args) {
@@ -140,6 +146,8 @@ public class AccountServiceImpl implements IAccountService {
         account.setUsername(form.getUsername());
         account.setFullName(form.getFullName());
         account.setEmail(form.getEmail());
+        account.setRole(Role.USER);
+        account.setPassword(passwordEncoder.encode("123456"));//123456
         //department, position  tìm theo id đưa vao o form
         if (form.getDepartmentId() != null) {
             Department department = departmentRepository.findById(form.getDepartmentId()).orElse(null);
@@ -208,12 +216,13 @@ public class AccountServiceImpl implements IAccountService {
     }
 
     @Override
-    public String login(LoginForm form) {
+    public LoginDTO login(LoginForm form) {
         // kiểm tra tài khoản + passwrod
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(form.getUsername(), form.getPassword()));
 
+        Account account = accountRepository.findByUsername(form.getUsername());
         String token = jwtUtils.generateToken(form.getUsername());
-        return token;
+        return new LoginDTO(token, account.getRole().name());
     }
 
 //    @Override

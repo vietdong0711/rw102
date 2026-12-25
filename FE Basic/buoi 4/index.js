@@ -7,12 +7,31 @@ var sort = "";
 // Lưu dữ liệu bản dịch hiện tại để dùng cho thông báo và nội dung tạo động.
 var translations = {};
 
-// hiên thị danh sách account
-loadTable();
-loadDepartments();
-loadPositions();
-loadLanguage();
+// áp dụng cho toàn bộ api call bằng ajax
+$.ajaxSetup({
+    beforeSend: function (xhr) {
+        var loginInfor = JSON.parse(localStorage.getItem("loginInfor"));
+        var language = localStorage.getItem("lang") || "vi";
+        xhr.setRequestHeader("Authorization", "Bearer " + loginInfor.token);
+        xhr.setRequestHeader("Accept-Language", language);
+    },
+});
 
+// hiên thị danh sách account
+loadTable(); //1
+loadDepartments(); //1
+loadPositions(); //1
+loadLanguage(); //1
+
+function checkRole() {
+    // lấy dc role
+    var loginInfor = JSON.parse(localStorage.getItem("loginInfor"));
+    if (loginInfor.role == "ADMIN") {
+        $("[data-role='ADMIN']").show();
+    } else {
+        $("[data-role='ADMIN']").hide();
+    }
+}
 // hiện icon theo giá trị của theme trong localStorage
 //  = light hoặc chưa tồn tại       icon mặt trời
 //  = dark                          icon mặt trăng
@@ -221,17 +240,17 @@ function loadTable(v_page) {
             // hiển thị danh sách account ra màn hình
             for (var i = 0; i < filteredAccounts.length; i++) {
                 $(".account-table-body").append(`<tr>
-                            <td>${filteredAccounts[i].id}</td>
+                            <td>${filteredAccounts[i].id}</td>s
                             <td>${filteredAccounts[i].username}</td>
                             <td>${filteredAccounts[i].email}</td>
                             <td>${filteredAccounts[i].fullName}</td>
                             <td>${filteredAccounts[i].departmentName != null ? filteredAccounts[i].departmentName : "-"}</td>
                             <td>${filteredAccounts[i].positionName != null ? filteredAccounts[i].positionName : "-"}</td>
-                            <td>
-                                <a class="btn btn-warning" data-toggle="modal" href="#modal-id" onclick="editAccount(${filteredAccounts[i].id})">
+                            <td >
+                                <a class="btn btn-warning" data-toggle="modal" href="#modal-id" onclick="editAccount(${filteredAccounts[i].id})" data-role="ADMIN">
                                     <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
                                 </a>
-                                <button type="button" class="btn btn-danger" onclick="deleteAccount(${filteredAccounts[i].id})">
+                                <button type="button" class="btn btn-danger" onclick="deleteAccount(${filteredAccounts[i].id})" data-role="ADMIN">
                                     <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
                                 </button>
                             </td>
@@ -253,6 +272,7 @@ function loadTable(v_page) {
 
             // hien thi size
             $("#inputSize").val(response.size);
+            checkRole();
         },
     });
 }
@@ -295,6 +315,13 @@ function deleteAccount(id) {
             success: function (response) {
                 loadTable(); // load lại danh sách account
                 alert(getTranslation("account.deleteAccountSuccess"));
+            },
+            error: function (err) {
+                if (err.responseJSON.status == "403") {
+                    alert("Bạn không có quyền xóa");
+                } else {
+                    alert(err.responseJSON.message);
+                }
             },
         });
     }

@@ -1,6 +1,7 @@
 package com.vti.testing_system.service;
 
 import com.vti.testing_system.dto.AccountDTO;
+import com.vti.testing_system.dto.LoginDTO;
 import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.form.AccountForm;
 import com.vti.testing_system.form.AccountSearchForm;
@@ -27,5 +28,5 @@ public interface IAccountService {
 
     boolean exitByUsername(String username);
 
-    String login(LoginForm form);
+    LoginDTO login(LoginForm form);
 }
