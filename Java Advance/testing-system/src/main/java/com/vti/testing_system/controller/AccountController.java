@@ -30,8 +30,20 @@ import java.util.List;
 @Validated
 public class AccountController {
 
+//    @Autowired
+//    private IAccountService accountService; // = new AccountServiceImpl()
+
+//    private final IAccountService accountService;
+//    public AccountController(IAccountService accountService) {
+//        this.accountService = accountService;
+//    }
+
+    private IAccountService accountService;
+
     @Autowired
-    private IAccountService accountService; // = new AccountServiceImpl()
+    public void setAccountService(IAccountService accountService) {
+        this.accountService = accountService;
+    }
 
     // lay ra toàn bộ account theo phân trang + tìm kiem
     @GetMapping("api/v1/accounts")

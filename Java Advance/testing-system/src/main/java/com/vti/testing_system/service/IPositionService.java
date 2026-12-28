@@ -8,4 +8,8 @@ public interface IPositionService {
     List<Position> findAll();
 
     void create(Position position);
+
+    Position findById(Integer id);
+
+    List<Position> findByName(String name);
 }

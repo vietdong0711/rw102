@@ -23,4 +23,14 @@ public class PositionServiceImpl implements IPositionService {
     public void create(Position position) {
         positionRepository.save(position);
     }
+
+    @Override
+    public Position findById(Integer id) {
+        return positionRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<Position> findByName(String name) {
+        return positionRepository.findByName(name);
+    }
 }
