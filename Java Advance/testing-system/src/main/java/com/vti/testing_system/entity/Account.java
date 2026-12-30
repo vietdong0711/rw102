@@ -21,6 +21,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.util.Date;
+import java.util.UUID;
 
 @Entity
 @Table(name = "account")// catalog: database nào
@@ -60,4 +61,11 @@ public class Account {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    private String token;
+
+    @Column(name = "created_token")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date createdToken;
+
 }

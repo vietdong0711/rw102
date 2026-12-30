@@ -41,7 +41,7 @@ public class SecurityConfig {
 //                .httpBasic(Customizer.withDefaults())// dùng basic authen
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(author -> author// phân quyền
-                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/forgot-password"
+                        .requestMatchers("/api/v1/auth/**"
                         , "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()// các api nay ko cần đăng nhập
                         .requestMatchers(HttpMethod.POST, "/api/v1/accounts").hasAnyAuthority("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/accounts").hasAnyAuthority("ADMIN")

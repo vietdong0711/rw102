@@ -5,6 +5,7 @@ import com.vti.testing_system.dto.LoginDTO;
 import com.vti.testing_system.entity.Account;
 import com.vti.testing_system.form.AccountForm;
 import com.vti.testing_system.form.AccountSearchForm;
+import com.vti.testing_system.form.ChangePasswordForm;
 import com.vti.testing_system.form.LoginForm;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,4 +30,8 @@ public interface IAccountService {
     boolean exitByUsername(String username);
 
     LoginDTO login(LoginForm form);
+
+    void forgotPassword(String email);
+
+    void changePassword(ChangePasswordForm form);
 }

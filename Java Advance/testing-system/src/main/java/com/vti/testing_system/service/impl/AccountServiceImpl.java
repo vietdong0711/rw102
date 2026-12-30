@@ -10,6 +10,7 @@ import com.vti.testing_system.enums.Role;
 import com.vti.testing_system.exception.BusinessException;
 import com.vti.testing_system.form.AccountForm;
 import com.vti.testing_system.form.AccountSearchForm;
+import com.vti.testing_system.form.ChangePasswordForm;
 import com.vti.testing_system.form.LoginForm;
 import com.vti.testing_system.repository.IAccountRepository;
 import com.vti.testing_system.repository.IDepartmentRepository;
@@ -23,6 +24,8 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -34,8 +37,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.Principal;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class AccountServiceImpl implements IAccountService {
@@ -63,6 +68,9 @@ public class AccountServiceImpl implements IAccountService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JavaMailSender mailSender;
 
     // key: là key ở .properties, args mảng để truyển tham số vào
     private String getMessage(String key, Object... args) {
@@ -224,6 +232,51 @@ public class AccountServiceImpl implements IAccountService {
         Account account = accountRepository.findByUsername(form.getUsername());
         String token = jwtUtils.generateToken(form.getUsername());
         return new LoginDTO(token, account.getRole().name());
+    }
+
+    @Override
+    public void forgotPassword(String email) {
+        // kiem tra email ton tai ko
+        if (!accountRepository.existsByEmail(email)) {
+            throw new BusinessException(500, "Email not found");
+        }
+
+        // sinh token: token lưu ở đâu
+        Account account = accountRepository.findByEmail(email);
+        account.setToken(UUID.randomUUID().toString());
+        account.setCreatedToken(new Date());
+
+        accountRepository.save(account);
+
+        // gửi mail
+        SimpleMailMessage mail = new SimpleMailMessage();// đối tượng này đại diện cho email
+//        MimeMessage : gửi dc file đính kèm
+        String link = String.format("http://127.0.0.1:5500/change-password.html?id=%s&token=%s", account.getId(), account.getToken());
+        mail.setTo(email);
+        mail.setSubject("Forgot Password");
+        mail.setText("Bạn click vào đường dẫn sau để đổi mật khẩu: " + link);
+        mailSender.send(mail);// gửi mail
+    }
+
+    @Override
+    public void changePassword(ChangePasswordForm form) {
+        // tạo lúc 9:10   hết hạn lúc 9:20
+        // hiệntajaji 9:15  - 10       9:05
+        //   9:30     - 10              9;20
+
+        //kiểm tra token +id có đúng ko
+        if (!accountRepository.existsByIdAndTokenAndCreatedTokenAfter(form.getId(), form.getToken()
+                , new Date(System.currentTimeMillis() - 10*60*1000))) {
+            throw new BusinessException(500, "Sai thông tin");
+        }
+        // // đổi mật khẩu
+        Account account = accountRepository.findById(form.getId()).get();
+        account.setPassword(passwordEncoder.encode(form.getPassword()));
+        // xóa token + created_token
+        account.setToken(null);
+        account.setCreatedToken(null);
+
+        accountRepository.save(account);
     }
 
 //    @Override
