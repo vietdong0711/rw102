@@ -41,26 +41,6 @@ public class GlobalHandlerException {
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<?> authenticationException(AuthenticationException ex) {
-        // đối tượng trả ra khi gặp lỗi
-        Map<String, String> errors = new HashMap<>();
-        errors.put("status", String.valueOf(HttpServletResponse.SC_UNAUTHORIZED));
-        errors.put("message", ex.getMessage());
-
-        return new ResponseEntity<>(errors, HttpStatus.UNAUTHORIZED);
-    }
-
-    @ExceptionHandler(SignatureException.class)
-    public ResponseEntity<?> signatureException(SignatureException ex) {
-        // đối tượng trả ra khi gặp lỗi
-        Map<String, String> errors = new HashMap<>();
-        errors.put("status", String.valueOf(HttpServletResponse.SC_UNAUTHORIZED));
-        errors.put("message", ex.getMessage());
-
-        return new ResponseEntity<>(errors, HttpStatus.UNAUTHORIZED);
-    }
-
     @ExceptionHandler(AuthorizationDeniedException.class)
     public ResponseEntity<?> authorizationDeniedException(AuthorizationDeniedException ex) {
         // đối tượng trả ra khi gặp lỗi

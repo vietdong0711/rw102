@@ -148,6 +148,7 @@ public class AccountServiceImpl implements IAccountService {
         account.setEmail(form.getEmail());
         account.setRole(Role.USER);
         account.setPassword(passwordEncoder.encode("123456"));//123456
+//        passwordEncoder.matches("123456", "$2a$12$S9ex3yhclk6olJvjlMZ6K.YwRWUUN/mVhphLAg5lRKijtNG6kKxU.");
         //department, position  tìm theo id đưa vao o form
         if (form.getDepartmentId() != null) {
             Department department = departmentRepository.findById(form.getDepartmentId()).orElse(null);

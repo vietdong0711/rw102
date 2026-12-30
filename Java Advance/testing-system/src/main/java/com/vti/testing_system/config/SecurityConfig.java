@@ -19,6 +19,12 @@ public class SecurityConfig {
     @Autowired
     private JwtFilter jwtFilter;
 
+    @Autowired
+    private AuthEntryPoint authEntryPoint;
+
+    @Autowired
+    private AuthAccessDeniedHandler authAccessDeniedHandler;
+
     @Bean
     public PasswordEncoder passwordEncoder() {// phương thức max hóa password
         return new BCryptPasswordEncoder();
@@ -41,6 +47,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/accounts").hasAnyAuthority("ADMIN")
 //                        .requestMatchers(HttpMethod.DELETE, "/api/v1/accounts").hasAuthority("ADMIN")// 3api này chỉ có account role ADMIN mới call dc
                         .anyRequest().authenticated()// các api còn lại chi cần có tài khoản là call dc
+                )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(authEntryPoint)//loi xac thuc 401
+                        .accessDeniedHandler(authAccessDeniedHandler)// loi phan quyen 403
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

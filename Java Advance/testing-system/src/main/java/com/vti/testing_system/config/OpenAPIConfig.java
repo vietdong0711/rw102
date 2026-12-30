@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
         in = SecuritySchemeIn.HEADER
 )
 @OpenAPIDefinition(
-        security = {@SecurityRequirement(name = "Bearer Authentication")}
+        security = {@SecurityRequirement(name = "JWT auth")}
 )
 public class OpenAPIConfig {
 
